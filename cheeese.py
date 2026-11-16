@@ -13,7 +13,24 @@ class Counter:
         text = font.render( f"Count: {self.value}", True, (255, 255, 255) )
         screen.blit(text, (20, 20))
 
-#create a game that works in fullscreen
+#creates a button that the counter works with - done
+class Button:
+    def __init__(self, x, y, width, height, color, text=""):
+        self.rect = pygame.Rect(x, y, width, height)
+        self.color = color
+        self.text = text
+
+    def clicked(self, pos):
+        return self.rect.collidepoint(pos)
+
+    def draw(self, screen, font):
+        pygame.draw.rect(screen, self.color, self.rect)
+        # this code adds a text to be on the square
+        text_surface = font.render(self.text,True,(255, 255, 255))
+        text_rect = text_surface.get_rect(center=self.rect.center)
+        screen.blit(text_surface, text_rect)
+
+#create a game that works in fullscreen - done
 def main():
     pygame.init()
 #creating a screen 
@@ -24,9 +41,9 @@ def main():
 
     running = True
 #object creation here
+    background = pygame.Color(30, 30, 30) #current background color is grey
     counter = Counter()
-
-    button_rect = pygame.Rect(500, 300, 150, 150)
+    button = Button(885, 465, 150, 150, (0, 200, 0), "Cheese")
 #events/clickable buttons
     while running:
         for event in pygame.event.get():
@@ -35,10 +52,13 @@ def main():
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     running = False
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 1:
+                    if button.clicked(event.pos):
+                        counter.increase()
 #draw everything area
-        background = pygame.Color(30, 30, 30)
-        screen.fill(background)
-
+        screen.fill(background) #background
+        button.draw(screen, font) # button
         counter.draw(screen, font) #counter 
         pygame.display.flip()
         clock.tick(60)
