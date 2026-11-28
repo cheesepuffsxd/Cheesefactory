@@ -3,15 +3,19 @@ import sys
 
 #create a counter on screen - done
 class Counter:
-    def __init__(self, start_value=0):
+    def __init__(self, start_value=0, label="Count"):
         self.value = start_value
+        self.label = label
 
     def increase(self, amount=1):
         self.value += amount
 
-    def draw(self, screen, font):
+    def decrease(self, amount=1):
+        self.value -= amount
+
+    def draw(self, screen, font,x , y):
         text = font.render( f"Count: {self.value}", True, (255, 255, 255) )
-        screen.blit(text, (20, 20))
+        screen.blit(text, (x, y))
 
 #creates a button that the counter works with - done
 class Button:
@@ -23,7 +27,7 @@ class Button:
     def clicked(self, pos):
         return self.rect.collidepoint(pos)
 
-    def draw(self, screen, font):
+    def draw(self, screen, font, x, y):
         pygame.draw.rect(screen, self.color, self.rect)
         # this code adds a text to be on the square
         text_surface = font.render(self.text,True,(255, 255, 255))
@@ -42,8 +46,10 @@ def main():
     running = True
 #object creation here
     background = pygame.Color(30, 30, 30) #current background color is grey
-    counter = Counter()
-    button = Button(885, 465, 150, 150, (0, 200, 0), "Cheese")
+    cheese_counter = Counter(label="Cheese")
+    milk_counter = Counter(label="Milk")
+    milk_button = Button(885, 465, 150, 150, (0, 200, 0), "Milk")
+    cheese_button = Button(1100, 465, 150, 150,(0,0,200), "Cheese")
 #events/clickable buttons
     while running:
         for event in pygame.event.get():
@@ -54,12 +60,19 @@ def main():
                     running = False
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1:
-                    if button.clicked(event.pos):
-                        counter.increase()
+                    if milk_button.clicked(event.pos):
+                        milk_counter.increase()
+
+                if cheese_button.clicked(event.pos):
+                    if milk_counter.value >= 10:
+                        milk_counter.decrease(10)
+                        cheese_counter.increase()
 #draw everything area
         screen.fill(background) #background
-        button.draw(screen, font) # button
-        counter.draw(screen, font) #counter 
+        milk_button.draw(screen, font, 20, 80) # button milk
+        cheese_button.draw(screen, font, 20,80) # button  cheese
+        milk_counter.draw(screen, font, 20, 20) #counter milk
+        cheese_counter.draw(screen,font, 20, 80) # counter  cheese
         pygame.display.flip()
         clock.tick(60)
 
