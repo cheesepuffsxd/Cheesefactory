@@ -14,7 +14,7 @@ class Counter:
         self.value -= amount
 
     def draw(self, screen, font,x , y):
-        text = font.render( f"Count: {self.value}", True, (255, 255, 255) )
+        text = font.render( f"{self.label}: {self.value}", True, (255, 255, 255) )
         screen.blit(text, (x, y))
 
 #creates a button that the counter works with - done
