@@ -79,23 +79,25 @@ def main():
                 if money_button.clicked(event.pos):
                     if not sell_active and cheese_counter.value >= 1:
                         sell_active = True
-                        sell_timer = pygame.time.get_ticks()
+                        sell_timer = current_time
                         money_button.color = (200, 0 , 0) #yellow
 
                     #function for the timer for the cheese sell button
-            if sell_active:
-                    time_left = max(0,10 - (pygame.time.get_ticks() - sell_timer) // 1000)
-                    money_button.text = f"{time_left}s"
+        if sell_active:
+            time_left = max(0,10 - (pygame.time.get_ticks() - sell_timer) // 1000)
+            money_button.text = f"{time_left}s"
 
             if current_time - sell_timer >= 10000:  #1000 is 1 second
-                        cheese_counter.decrease(1)
-                        money_counter.increase(10)
+                if cheese_counter.value >= 1:
+                    cheese_counter.decrease(1)
+                    money_counter.increase(10)
 
-                        sell_active = False
-                        money_button.color = (200, 150, 0) #greyish
-
-            else:
+                    sell_active = False
+                    money_button.color = (200, 150, 0) #greyish
                     money_button.text = "Sell"
+
+        else:
+                money_button.text = "Sell"
 
 #draw everything area
         screen.fill(background) #background
