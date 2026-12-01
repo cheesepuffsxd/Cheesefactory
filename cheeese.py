@@ -27,7 +27,7 @@ class Button:
     def clicked(self, pos):
         return self.rect.collidepoint(pos)
 
-    def draw(self, screen, font, x, y):
+    def draw(self, screen, font):
         pygame.draw.rect(screen, self.color, self.rect)
         # this code adds a text to be on the square
         text_surface = font.render(self.text,True,(255, 255, 255))
@@ -50,29 +50,57 @@ def main():
     milk_counter = Counter(label="Milk")
     milk_button = Button(885, 465, 150, 150, (0, 200, 0), "Milk")
     cheese_button = Button(1100, 465, 150, 150,(0,0,200), "Cheese")
+    money_counter = Counter(label="Money")
+    money_button = Button (1325, 465, 150, 150, (200, 150, 0),"Sell")
+    sell_active = False
+    sell_timer = 0
 #events/clickable buttons
+    current_time = pygame.time.get_ticks()
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
+
+        #function for the timer for the cheese sell button
+            if sell_active:
+                if current_time - sell_timer >= 10000:  #1000 is 1 second
+                    cheese_counter.decrease(1)
+                    money_counter.increase(10)
+
+                    sell_active = False
+                    money_button.color = (200, 150, 0) #greyish
+
+                    time_left = max(0, 10 = (pygame.time.get_ticks() - sell_timer) // 1000)
+                    money_button.text = f"{time_left}s"
+                else:
+                    money_button.text = "Sell"
+
+            if money_button.clicked(event.pos):
+                if not sell_active and cheese_counter.value >= 1:
+                    sell_active = True
+                    sell_timer = pygame.time.get_ticks()
+                    money_button.color = (200, 0 , 0) #yellow
+
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     running = False
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1:
                     if milk_button.clicked(event.pos):
-                        milk_counter.increase()
+                        milk_counter.increase(1)
 
                 if cheese_button.clicked(event.pos):
                     if milk_counter.value >= 10:
                         milk_counter.decrease(10)
-                        cheese_counter.increase()
+                        cheese_counter.increase(1)
 #draw everything area
         screen.fill(background) #background
         milk_button.draw(screen, font, 20, 80) # button milk
         cheese_button.draw(screen, font, 20,80) # button  cheese
         milk_counter.draw(screen, font, 20, 20) #counter milk
         cheese_counter.draw(screen,font, 20, 80) # counter  cheese
+        money_button.draw(screen, font, 20, 80) #sell cheese button
+        money_counter.draw(screen, font, 20, 140) #money counter
         pygame.display.flip()
         clock.tick(60)
 
