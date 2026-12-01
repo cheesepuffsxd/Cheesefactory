@@ -82,7 +82,7 @@ def main():
                         sell_timer = current_time
                         money_button.color = (200, 0 , 0) #yellow
 
-                    #function for the timer for the cheese sell button
+                    #function for the timer for the cheese sell button # different from week 2 proposal but still overall does what it said was going to happen instead of curds and another step you get money instead
         if sell_active:
             time_left = max(0,10 - (pygame.time.get_ticks() - sell_timer) // 1000)
             money_button.text = f"{time_left}s"
