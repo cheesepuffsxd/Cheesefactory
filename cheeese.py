@@ -54,6 +54,10 @@ def main():
     money_button = Button (1325, 465, 150, 150, (200, 150, 0),"Sell")
     sell_active = False
     sell_timer = 0
+#upgrade variable creation
+    milk_click_power = 1
+    milk_upgrade_cost = 20
+    milk_upgrade_button = Button(1550, 200, 250, 80, (150, 0, 150), "Milk +1 ($20)")
 #events/clickable buttons
     
     while running:
@@ -69,8 +73,8 @@ def main():
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1:
                     if milk_button.clicked(event.pos):
-                        milk_counter.increase(1)
-
+                        milk_counter.increase(milk_click_power)
+#these 2 if statements for the code make the whole cheese countdown into money
                 if cheese_button.clicked(event.pos):
                     if milk_counter.value >= 10:
                         milk_counter.decrease(10)
@@ -81,8 +85,18 @@ def main():
                         sell_active = True
                         sell_timer = current_time
                         money_button.color = (200, 0 , 0) #yellow
+#handles the upgrade system in the while running
+                if milk_upgrade_button.clicked(event.pos):
+                    if money_counter.value >= milk_upgrade_cost:
+                        money_counter.decrease(milk_upgrade_cost)
 
-                    #function for the timer for the cheese sell button # different from week 2 proposal but still overall does what it said was going to happen instead of curds and another step you get money instead
+                        milk_click_power += 1
+
+                        milk_upgrade_cost = int(milk_upgrade_cost * 1.5)
+
+                        milk_upgrade_button.text = (f"Milk +1 (${milk_upgrade_cost})")
+
+
         if sell_active:
             time_left = max(0,10 - (pygame.time.get_ticks() - sell_timer) // 1000)
             money_button.text = f"{time_left}s"
@@ -100,6 +114,7 @@ def main():
                 money_button.text = "Sell"
 
 #draw everything area
+#counter draws with associated buttons
         screen.fill(background) #background
         milk_button.draw(screen, font, 20, 80) # button milk
         cheese_button.draw(screen, font, 20,80) # button  cheese
@@ -107,6 +122,16 @@ def main():
         cheese_counter.draw(screen,font, 20, 80) # counter  cheese
         money_button.draw(screen, font, 20, 80) #sell cheese button
         money_counter.draw(screen, font, 20, 140) #money counter
+#draws for the upgrade area
+        Upgrade__panel_rectangle = pygame.Rect(1500, 100, 350, 800)
+        pygame.draw.rect(screen, (50, 50, 50), Upgrade__panel_rectangle)
+        Upgrade_title = font.render("UPGRADES", True, (255, 255, 255))
+        screen.blit (Upgrade_title,(1500, 120))
+        Upgrade_bonuses_text = font.render(f"Milk/click: {milk_click_power}", True, (255, 255, 255))
+        screen.blit(Upgrade_bonuses_text, (1520, 320))
+        milk_upgrade_button.draw(screen, font, 0, 0)
+
+#keep these at bottom
         pygame.display.flip()
         clock.tick(60)
 
