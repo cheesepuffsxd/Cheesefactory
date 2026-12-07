@@ -72,9 +72,11 @@ def main():
 #events/clickable buttons
     
     while running:
+        
         current_time = pygame.time.get_ticks()
 
         for event in pygame.event.get():
+            
             if event.type == pygame.QUIT:
                 running = False
 
@@ -86,62 +88,50 @@ def main():
                     if milk_button.clicked(event.pos):
                         milk_counter.increase(milk_click_power)
 
-                if cheese_button.clicked(event.pos):
-                    if milk_counter.value >= 10:
-                        milk_counter.decrease(10)
-                        cheese_counter.increase(1)
+                    if cheese_button.clicked(event.pos):
+                        if milk_counter.value >= 10:
+                            milk_counter.decrease(10)
+                            cheese_counter.increase(1)
 #this code is for when clicking the upgreade button handles the addition of more money sellers
-                if money_upgrade_button.clicked(event.pos):
-
-                    if (money_counter.value >= sell_upgrade_cost and Money_button_count < max_money_buttons):
-
-                        money_counter.decrease(sell_upgrade_cost)
-
-                        Money_button_count += 1
-
-                        sell_upgrade_cost = int(sell_upgrade_cost * 2)
-
-                        money_upgrade_button.text = (f"Extra Seller (${sell_upgrade_cost})")
-
+                    if money_upgrade_button.clicked(event.pos):
+                        if (money_counter.value >= sell_upgrade_cost and Money_button_count < max_money_buttons):
+                            money_counter.decrease(sell_upgrade_cost)
+                            Money_button_count += 1
+                            sell_upgrade_cost = int(sell_upgrade_cost * 2)
+                            money_upgrade_button.text = (f"Extra Seller (${sell_upgrade_cost})")
                 for i in range(Money_button_count):
-
                     if money_buttons[i].clicked(event.pos):
                         slot = money_slots[i]
-
                         if not slot["active"] and cheese_counter.value >= 1:
-
-                            cheese_counter.decrease(1)
-
+                            cheese_counter.decrease(1)  
                             slot["active"] = True
                             slot["timer"] = current_time
-
                             money_buttons[i].color = (200, 0, 0)
 
 #handles the upgrade system in the while running
-                if milk_upgrade_button.clicked(event.pos):
-                    if money_counter.value >= milk_upgrade_cost:
-                        money_counter.decrease(milk_upgrade_cost)
+                    if milk_upgrade_button.clicked(event.pos):
+                        if money_counter.value >= milk_upgrade_cost:
+                            money_counter.decrease(milk_upgrade_cost)
 
-                        milk_click_power += 1
+                            milk_click_power += 1
 
-                        milk_upgrade_cost = int(milk_upgrade_cost * 1.5)
+                            milk_upgrade_cost = int(milk_upgrade_cost * 1.5)
 
-                        milk_upgrade_button.text = (f"Milk +1 (${milk_upgrade_cost})")
+                            milk_upgrade_button.text = (f"Milk +1 (${milk_upgrade_cost})")
 
     
-                for i in range(Money_button_count):
+        for i in range(Money_button_count):
+            slot = money_slots[i]
 
-                    slot = money_slots[i]
+            if slot["active"]:
+                time_left = max(0,10 - (current_time - slot["timer"]) // 1000)
+                money_buttons[i].text = f"{time_left}s"
 
-                    if slot["active"]:
-                        time_left = max(0,10 - (current_time - slot["timer"]) // 1000)
-                        money_buttons[i].text = f"{time_left}s"
-
-                        if current_time - slot["timer"] >= 10000:
-                            money_counter.increase(10)
-                            slot["active"] = False
-                            money_buttons[i].color = (200, 150, 0)
-                            money_buttons[i].text = f"Sell {i+1}"
+                if current_time - slot["timer"] >= 10000:
+                    money_counter.increase(10)
+                    slot["active"] = False
+                    money_buttons[i].color = (200, 150, 0)
+                    money_buttons[i].text = f"Sell {i+1}"
 
 #draw everything area
 #counter draws with associated buttons
