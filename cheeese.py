@@ -45,19 +45,30 @@ def main():
 
     running = True
 #object creation here
+    screen_width = screen.get_width()
+    screen_height = screen.get_height()
     background = pygame.Color(30, 30, 30) #current background color is grey
     cheese_counter = Counter(label="Cheese")
     milk_counter = Counter(label="Milk")
     milk_button = Button(885, 465, 150, 150, (0, 200, 0), "Milk")
     cheese_button = Button(1100, 465, 150, 150,(0,0,200), "Cheese")
     money_counter = Counter(label="Money")
-    money_button = Button (1325, 465, 150, 150, (200, 150, 0),"Sell")
+    max_money_buttons = 5
+    Money_button_count = 1
+    money_buttons = []
+    money_slots = []
+    for i in range(max_money_buttons):
+        money_buttons.append(Button(1325, 200 + (i * 170), 150, 150,(200, 150, 0),f"Sell {i+1}"))
+        money_slots.append({"active": False,"timer": 0})
     sell_active = False
     sell_timer = 0
 #upgrade variable creation
     milk_click_power = 1
     milk_upgrade_cost = 20
     milk_upgrade_button = Button(1550, 200, 250, 80, (150, 0, 150), "Milk +1 ($20)")
+    sell_upgrade_cost = 50
+
+    money_upgrade_button = Button(1550, 500, 250, 80, (200, 100, 0), "Extra Seller ($50)")
 #events/clickable buttons
     
     while running:
@@ -74,17 +85,38 @@ def main():
                 if event.button == 1:
                     if milk_button.clicked(event.pos):
                         milk_counter.increase(milk_click_power)
-#these 2 if statements for the code make the whole cheese countdown into money
+
                 if cheese_button.clicked(event.pos):
                     if milk_counter.value >= 10:
                         milk_counter.decrease(10)
                         cheese_counter.increase(1)
+#this code is for when clicking the upgreade button handles the addition of more money sellers
+                if money_upgrade_button.clicked(event.pos):
 
-                if money_button.clicked(event.pos):
-                    if not sell_active and cheese_counter.value >= 1:
-                        sell_active = True
-                        sell_timer = current_time
-                        money_button.color = (200, 0 , 0) #yellow
+                    if (money_counter.value >= sell_upgrade_cost and Money_button_count < max_money_buttons):
+
+                        money_counter.decrease(sell_upgrade_cost)
+
+                        Money_button_count += 1
+
+                        sell_upgrade_cost = int(sell_upgrade_cost * 2)
+
+                        money_upgrade_button.text = (f"Extra Seller (${sell_upgrade_cost})")
+
+                for i in range(Money_button_count):
+
+                    if money_buttons[i].clicked(event.pos):
+                        slot = money_slots[i]
+
+                        if not slot["active"] and cheese_counter.value >= 1:
+
+                            cheese_counter.decrease(1)
+
+                            slot["active"] = True
+                            slot["timer"] = current_time
+
+                            money_buttons[i].color = (200, 0, 0)
+
 #handles the upgrade system in the while running
                 if milk_upgrade_button.clicked(event.pos):
                     if money_counter.value >= milk_upgrade_cost:
@@ -96,22 +128,20 @@ def main():
 
                         milk_upgrade_button.text = (f"Milk +1 (${milk_upgrade_cost})")
 
+    
+                for i in range(Money_button_count):
 
-        if sell_active:
-            time_left = max(0,10 - (pygame.time.get_ticks() - sell_timer) // 1000)
-            money_button.text = f"{time_left}s"
+                    slot = money_slots[i]
 
-            if current_time - sell_timer >= 10000:  #1000 is 1 second
-                if cheese_counter.value >= 1:
-                    cheese_counter.decrease(1)
-                    money_counter.increase(10)
+                    if slot["active"]:
+                        time_left = max(0,10 - (current_time - slot["timer"]) // 1000)
+                        money_buttons[i].text = f"{time_left}s"
 
-                    sell_active = False
-                    money_button.color = (200, 150, 0) #greyish
-                    money_button.text = "Sell"
-
-        else:
-                money_button.text = "Sell"
+                        if current_time - slot["timer"] >= 10000:
+                            money_counter.increase(10)
+                            slot["active"] = False
+                            money_buttons[i].color = (200, 150, 0)
+                            money_buttons[i].text = f"Sell {i+1}"
 
 #draw everything area
 #counter draws with associated buttons
@@ -120,8 +150,10 @@ def main():
         cheese_button.draw(screen, font, 20,80) # button  cheese
         milk_counter.draw(screen, font, 20, 20) #counter milk
         cheese_counter.draw(screen,font, 20, 80) # counter  cheese
-        money_button.draw(screen, font, 20, 80) #sell cheese button
+        for i in range(Money_button_count):
+            money_buttons[i].draw(screen, font, 0, 0) #draws money buttons
         money_counter.draw(screen, font, 20, 140) #money counter
+
 #draws for the upgrade area
         Upgrade__panel_rectangle = pygame.Rect(1500, 100, 350, 800)
         pygame.draw.rect(screen, (50, 50, 50), Upgrade__panel_rectangle)
@@ -130,6 +162,11 @@ def main():
         Upgrade_bonuses_text = font.render(f"Milk/click: {milk_click_power}", True, (255, 255, 255))
         screen.blit(Upgrade_bonuses_text, (1520, 320))
         milk_upgrade_button.draw(screen, font, 0, 0)
+        
+        money_upgrade_button.draw(screen, font, 0, 0) # money upgrade button
+        seller_text = font.render(f"sellers: {Money_button_count}/{max_money_buttons}", True, (255, 255, 255))
+        screen.blit(seller_text, (1520, 620)) #draws the money sellers
+
 
 #keep these at bottom
         pygame.display.flip()
