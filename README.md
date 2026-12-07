@@ -1,9 +1,10 @@
 
 ## Project Title - Cheese Factory
+## name - Michael Hyun
 ## demo
-video url -
+video url - https://www.youtube.com/watch?v=314dyn8lag4
 ## github repository
-github repo - 
+github repo - https://github.com/cheesepuffsxd/Cheesefactory
 
 ## description
 Description - 

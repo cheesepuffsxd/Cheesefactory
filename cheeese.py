@@ -71,7 +71,7 @@ def main():
     max_money_buttons = 5
     Money_button_count = 1
     milk_per_cheese = 10 
-    money_price = 50
+    money_price = 20
     sell_Time = 10000
     cow_count = 0
     cow_cost = 100
